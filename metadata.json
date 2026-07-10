@@ -1,0 +1,6 @@
+{
+  "name": "Painel de Senhas Supabase",
+  "description": "Sistema de fila de senhas em tempo real com registro de senhas, painel de TV web e estação de atendimento integrado ao Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
