@@ -74,10 +74,55 @@ class QueueViewModel(application: Application) : AndroidViewModel(application), 
             Log.e("QueueViewModel", "Failed to initialize TTS: ${e.message}")
         }
 
-        // Initialize WebServer
-        webServer = WebServer(application) {
-            _tickets.value
-        }
+        // Initialize WebServer with full REST API action handlers
+        webServer = WebServer(
+            context = application,
+            ticketProvider = { _tickets.value },
+            operatorProvider = { _operators.value },
+            configProvider = {
+                mapOf(
+                    "url" to supabaseUrl.value,
+                    "key" to supabaseKey.value,
+                    "isConfigured" to isSupabaseConfigured.value,
+                    "connectionStatus" to connectionStatus.value,
+                    "lastError" to lastError.value,
+                    "serverIp" to (webServerIp.value ?: "0.0.0.0")
+                )
+            },
+            onRegisterTicket = { nome, customId, operador ->
+                registerNewTicket(nome, customId, operador)
+            },
+            onCallNext = { destino ->
+                callNextTicket(destino)
+            },
+            onUpdateTicket = { idSenha, status, destino ->
+                updateTicketStatus(idSenha, status, destino)
+            },
+            onRecallTicket = { ticketId, destino ->
+                val ticket = _tickets.value.find { it.id_senha == ticketId }
+                if (ticket != null) {
+                    recallTicket(ticket, destino)
+                }
+            },
+            onClearQueue = {
+                clearAllQueue()
+            },
+            onRegisterOperator = { atendedor, foto, status ->
+                registerNewOperator(atendedor, foto, status)
+            },
+            onUpdateOperator = { id, atendedor, foto, status ->
+                updateOperator(id, atendedor, foto, status)
+            },
+            onDeleteOperator = { id ->
+                deleteOperator(id)
+            },
+            onSaveConfig = { url, key ->
+                saveSupabaseConfig(url, key)
+            },
+            onClearConfig = {
+                clearSupabaseConfig()
+            }
+        )
         
         // Start web server on port 8080 automatically
         startWebServer()
